@@ -1,43 +1,13 @@
-# The Plexe Public API Postman Collection
+# Try the Plexe API in Postman
 
-## Steps to use postman collection
+[Repository home](../README.md) · [Sample workflows](../Sample/README.md) · [Swagger](https://apidemo.plexe.co/swagger/index.html)
 
-### Download json file
+1. Import the [Plexe Public API collection](Plexe%20Public%20API.postman_collection.json) into the Postman desktop app.
+2. Check `baseUrl` in the collection variables. It defaults to `https://apidemo.plexe.co`. Use the assigned environment origin and keep `/api` in the request path.
+3. In [Postman Vault](https://learning.postman.com/docs/use/postman-vault/postman-vault-secrets/), create a local secret named `plexe-login-json`. Its value is the full JSON login body, with `username` and `password` set to your demo credentials.
+4. Send **Quickstart → Sign in**. When a token is returned, store it in a local Vault secret called `plexe-access-token`. If the response requires two-factor verification, complete the [documented flow](https://apidemo.plexe.co/Documentation/Authentication) first.
+5. Send **Quickstart → List industries**. HTTP 200 with a JSON array confirms that the token was accepted.
 
-Download Postman/Plexe Public API.postman_collection.json and save it in local system folder of your choice
+For the **Broker applications** and **Approval and loans** folders, set `partnerId`, `customerId`, `applicationId`, or `loanId` for the request you select. Use approved demo test records. Send write requests individually so you can check their inputs and results before continuing. Before creating an application, set `plexe-demo-ssn` in your local Vault to a Plexe-approved synthetic applicant SSN. The request uses `sendLink=false`.
 
-### Import in postman tool
-
-#### click on import button as shown in image.
-
-![image](https://user-images.githubusercontent.com/1689816/188057603-472cfbb1-c2f2-4c2e-9402-9f7556ab88c6.png)
-
-#### This will open new window, select raw json as shown in image and paste downloded json in the text area as shown in image.
-
-![image](https://user-images.githubusercontent.com/1689816/188057734-a7452099-8405-4dec-abc9-ae254e413e17.png)
-
-#### Window will look like as below
-
-![image](https://user-images.githubusercontent.com/1689816/188058003-2f114b1c-d126-494e-b7f5-15e732a604c5.png)
-
-
-#### CLick on continue button, this will open new window confirming proper collection import as below:
-
-![image](https://user-images.githubusercontent.com/1689816/188058668-65d1062c-4bef-4fd6-9d0e-ad3a3c913747.png)
-
-#### Next step is to click on import button. After successfull import collection will start appearing as below:
-
-![image](https://user-images.githubusercontent.com/1689816/188058820-6ea6016e-745f-4f6c-a05b-65877684122d.png)
-
-
-
-
-
-
-
-## Getting Help
-
-If you need help using the postman collection for API, please contact as at admin@plexe.co
-
-If you have found a bug or would like new features added, either add an open issue or again contact us at admin@plexe.co
-
+The collection covers the main sample workflows. Use Swagger for the complete endpoint catalogue and request models.

@@ -1,0 +1,10 @@
+{
+  "customerId": "",
+  "partnerId": "",
+  "businessName": "Example Business",
+  "businessZip": "10001",
+  "extraInformation": {
+    "years": "7",
+    "ssn": ""
+  }
+}

@@ -1,0 +1,76 @@
+// Browser fixtures are fictional. The hosts use their own allowlists for live requests.
+const applicationId = '22222222-2222-4222-8222-222222222222';
+const partnerId = '11111111-1111-4111-8111-111111111111';
+
+export const examples = [
+    {
+        command: 'industries',
+        group: 'Getting started',
+        name: 'Industry list',
+        description: 'Get the available industries to verify a new API connection.',
+        route: '/api/Lookup/get-industries',
+        fixture: [{ name: 'Construction' }, { name: 'Manufacturing' }, { name: 'Retail' }],
+        columns: [['name', 'Industry']],
+    },
+    {
+        command: 'partner-applications',
+        group: 'Applications',
+        name: 'Partner applications',
+        description: 'Read the first page of applications assigned to a partner.',
+        route: '/api/Application/get-partner-applications/{partnerId}?skip=0&take=20',
+        idLabel: 'Partner ID',
+        fixtureId: partnerId,
+        fixture: [
+            { id: applicationId, businessName: 'Harbour Supply Co.', statusName: 'Under Review' },
+            { id: '33333333-3333-4333-8333-333333333333', businessName: 'Juniper Studio', statusName: 'Draft' },
+            { id: '44444444-4444-4444-8444-444444444444', businessName: 'Northline Workshop', statusName: 'Approved' },
+        ],
+        columns: [['businessName', 'Business'], ['statusName', 'Status'], ['id', 'Application ID']],
+    },
+    {
+        command: 'application-status',
+        group: 'Applications',
+        name: 'Application status',
+        description: 'Check the current status of one application.',
+        route: '/api/Application/application-status/{applicationId}',
+        idLabel: 'Application ID',
+        fixtureId: applicationId,
+        fixture: 'Under Review',
+    },
+    {
+        command: 'application-offer',
+        group: 'Applications',
+        name: 'Application offer',
+        description: 'Read the offer details once Plexe has evaluated an application.',
+        route: '/api/Application/application-offer/{applicationId}',
+        idLabel: 'Application ID',
+        fixtureId: applicationId,
+        fixture: { availableBalance: 25000, facilityLimit: 30000, weeklyRepayment: 615.5 },
+        details: [['availableBalance', 'Available balance'], ['facilityLimit', 'Facility limit'], ['weeklyRepayment', 'Weekly repayment']],
+    },
+    {
+        command: 'required-documents',
+        group: 'Applications',
+        name: 'Required documents',
+        description: 'Check which documents Plexe needs for an application.',
+        route: '/api/ApplicationApproval/get-required-documents/{applicationId}',
+        idLabel: 'Application ID',
+        fixtureId: applicationId,
+        fixture: [
+            { id: '55555555-5555-4555-8555-555555555555', label: 'Bank statements', submitted: true },
+            { id: '66666666-6666-4666-8666-666666666666', label: 'Proof of business address', submitted: false },
+        ],
+        columns: [['label', 'Document'], ['submitted', 'Submitted']],
+    },
+    {
+        command: 'loan-balance',
+        group: 'Loans',
+        name: 'Loan balance',
+        description: 'Read the balance and available funds for an existing loan.',
+        route: '/api/Loan/get-total-balance/{loanId}',
+        idLabel: 'Loan ID',
+        fixtureId: '77777777-7777-4777-8777-777777777777',
+        fixture: { balance: 8000, availableFunds: 22000, totalLimit: 30000 },
+        details: [['balance', 'Current balance'], ['availableFunds', 'Available funds'], ['totalLimit', 'Total limit']],
+    },
+];

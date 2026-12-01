@@ -1,9 +1,14 @@
-﻿################################################################################
-# This .gitignore file was automatically created by Microsoft(R) Visual Studio.
-################################################################################
-
-/Sample/Php/PublicApiDemo/.vs
+# Local build and IDE output
+**/bin/
+**/obj/
+**/.vs/
 *.suo
 *.sqlite
 *.v2
 *.cache
+
+# Local dependencies and credentials
+**/vendor/
+.env
+.env.*
+*.local.json

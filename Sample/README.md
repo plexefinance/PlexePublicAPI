@@ -1,140 +1,104 @@
-# The Plexe Public API Library
+# Plexe API sample workflows
 
-# Overview
+[Repository home](../README.md) · [.NET quickstart](.Net/PublicApiDemo/README.md) · [PHP quickstart](Php/PublicApiDemo/README.md) · [Postman](../Postman/README.md)
 
-These are set of libraries created in .NET and PHP to demonstrate usage of public API hosted at https://apidemo.plexe.co/ .
+Start in the [browser Explorer](#use-the-browser-explorer) or use the command-line samples to make the same HTTP calls and print JSON. For CLI use, start with [authentication](#1-connect-to-the-demo-api), then use an assigned partner ID to [list applications](#2-track-a-partners-applications). Continue to [creation and evaluation](#3-create-and-evaluate-a-demo-application), [approval and servicing](#4-check-approval-requirements-and-loan-details), or [troubleshooting](#troubleshooting).
 
-Below is a set of the four major workflows you will use in these libraries.
+## Use the browser Explorer
 
-## Scenario First: Create an Application for Evaluation
+Open the [.NET browser quickstart](.Net/PublicApiDemo/README.md#browser-explorer) or the [PHP browser quickstart](Php/PublicApiDemo/README.md#browser-explorer). Both launch the same Plexe interface on your computer.
 
-![image](https://user-images.githubusercontent.com/1689816/188068744-13cd088f-f437-44a6-98d6-8af073b4767b.png)
+**Sample data** shows fictional responses and works without credentials. Choose a request to see the public API route, inspect the result as JSON, or copy the arguments from **CLI commands**. To make a real demo request, start the server with the credentials below, switch to **Demo API**, and enter an ID your account can read. The browser offers six read-only requests. Use the CLI for the creation and evaluation commands in this guide.
 
-## Scenario Second: Process Application for KYC
+The browser sends an example name and optional ID to the local host. The host validates both, builds the corresponding Plexe request, and adds the bearer token server-side. It returns only the example response or a short error. The sample servers are designed for local development.
 
-![image](https://user-images.githubusercontent.com/1689816/188068797-8ab5d496-df9a-48fe-937f-9990b25e608b.png)
+### Code tour
 
-## Scenario Third: Display Loan Details
+| File | Where to look |
+| --- | --- |
+| [Browser interface](Browser/app.js) | Select a request and show the response as an overview, JSON, or CLI commands. |
+| [Example descriptions and fixtures](Browser/examples.js) | Edit the browser labels, API paths shown, and fictional responses. |
+| [.NET commands](.Net/PublicApiDemo/Quickstart/SampleCommands.cs) · [PHP commands](Php/PublicApiDemo/Quickstart/SampleCommands.php) | Follow the public API routes, arguments, JSON bodies, and response shapes. |
+| [.NET client](.Net/PublicApiDemo/Quickstart/PlexeClient.cs) · [PHP client](Php/PublicApiDemo/Quickstart/PlexeClient.php) | Follow the JSON sign-in, bearer header, and error handling. |
+| [.NET browser host](.Net/PublicApiDemo/Quickstart/BrowserHost.cs) · [PHP browser host](Php/PublicApiDemo/Quickstart/browser.php) | See which reads the browser can run and how each host limits requests to the local Explorer. |
 
-![image](https://user-images.githubusercontent.com/1689816/188068840-68a07686-e5a7-4330-be05-89482d92e797.png)
+## 1. Connect to the demo API
 
-## Scenario Fourth: Make Withdrawal
+Obtain API credentials from Plexe. Set `PLEXE_USERNAME` and `PLEXE_PASSWORD` in the current shell from your local secret store or using the prompts below. You can supply an existing API bearer token through `PLEXE_ACCESS_TOKEN` instead. When set, it takes precedence over the username and password. Set `PLEXE_BASE_URL` only to use a different assigned origin. The commands already include the `/api` path.
 
-![image](https://user-images.githubusercontent.com/1689816/188068963-446458f1-7ba9-4168-b8d0-46e2f97fa208.png)
+**PowerShell 7**
 
-# .NET Library
+```powershell
+$env:PLEXE_USERNAME = Read-Host 'Plexe API username'
+$env:PLEXE_PASSWORD = Read-Host 'Plexe API password' -MaskInput
+```
 
-## Overview
-This is .Net library located at 
-	PlexePublicAPI/Sample/.Net/PublicApiDemo/
+**Bash**
 
-## Software Requirements.
+```bash
+read -r -p 'Plexe API username: ' PLEXE_USERNAME
+read -r -s -p 'Plexe API password: ' PLEXE_PASSWORD
+printf '\n'
+export PLEXE_USERNAME PLEXE_PASSWORD
+```
 
-1. Latest visual studio.
-2. .Net core run time SDK 2.0.
+Run the commands from the repository root. Use the same arguments with either launcher.
 
-## Steps to run this library.
+| Language | First request |
+| --- | --- |
+| .NET | `dotnet run --project Sample/.Net/PublicApiDemo/Quickstart -- industries` |
+| PHP | `php Sample/Php/PublicApiDemo/Quickstart/sample.php industries` |
 
-Download project located at 
-	PlexePublicAPI/Sample/.Net/PublicApiDemo/
+With credentials, the sample sends `POST /api/Authenication/login` with a JSON body, reads the returned `token`, then sends `GET /api/Lookup/get-industries` with an `Authorization: Bearer` header. The spelling `Authenication` is part of the API route. Expect a JSON array. An empty array is a valid response. [Authentication guide](https://apidemo.plexe.co/Documentation/Authentication)
 
-## Four screnarios mentioned above have separate project that can be run individually.
+## 2. Track a partner's applications
 
-A. Scenario First:
-  Located at 
-	PlexePublicAPI/Sample/.Net/PublicApiDemo/ScenarioOne/PlexePublicAPIDemo.ScenarioOne/PlexePublicAPIDemo.ScenarioOne
+Replace `PARTNER_ID` with a partner GUID assigned by Plexe and `APPLICATION_ID` with an application GUID the account can access. The paged list displays the application ID, business name, and status name. Omitting `skip` and `take` uses `0` and `20`. The sample accepts a page size from 1 to 100.
 
-B. Scenario Second:
-  Located at 
-	PlexePublicAPI/Sample/.Net/PublicApiDemo/ScenarioTwo/PlexePublicAPIDemo.ScenarioTwo/PlexePublicAPIDemo.ScenarioTwo
+| Command and arguments | API request | Result |
+| --- | --- | --- |
+| `partner-applications PARTNER_ID 0 20` | `GET /api/Application/get-partner-applications/{partnerId}?skip=0&take=20` | A page of applications. |
+| `application-status APPLICATION_ID` | `GET /api/Application/application-status/{applicationId}` | The current status string. |
+| `application-offer APPLICATION_ID` | `GET /api/Application/application-offer/{applicationId}` | Offer details when available. |
 
-C. Scenario Third:
-  Located at 
-	PlexePublicAPI/Sample/.Net/PublicApiDemo/ScenarioThree/PlexePublicAPIDemo.ScenarioThree/PlexePublicAPIDemo.ScenarioThree
+Use the status request to check progress. An offer can still require further approval.
 
-D. Scenario Fourth:
-  Located at 
-	PlexePublicAPI/Sample/.Net/PublicApiDemo/ScenarioFour/PlexePublicAPIDemo.ScenarioFour/PlexePublicAPIDemo.ScenarioFour
+## 3. Create and evaluate a demo application
 
-## Open any project as per your scenario that you want to run in visual studio.
+Use approved demo data and run each command individually. If you already have a test customer ID, start with application creation.
 
-![image](https://user-images.githubusercontent.com/1689816/188071961-3e121bf9-8d0e-4845-a91c-ded09af7d31f.png)
-	
-## Select intended project in visual studio as shown in below image and hit button.
-	
-## That will open console window where you can start entering input and see results step by step as mentioned in workflow.
+1. Run `create-customer path/to/customer.json`. Start with the [synthetic customer payload](payloads/customer.example.json) and use fresh approved test details. The API returns a user object. The command prints its `id` as `customerId`. With the password field omitted, the API leaves password setup to the verified customer portal flow.
+2. Copy the [application payload template](payloads/application.example.json) to a private location as `application.local.json`. Fill in the customer and assigned partner GUIDs, use approved demo business details, and set the required `extraInformation.ssn` to a Plexe-approved synthetic applicant SSN. Keep the years in business as a string, such as `"7"`. Run `create-application path/to/application.local.json`. This sends the test identity in the HTTPS JSON body and uses `sendLink=false` to suppress the application link. The API returns a JSON GUID string. The command prints it as `applicationId`.
+3. When you have an approved `BankingDataRequest` JSON file, run `submit-banking-data APPLICATION_ID path/to/banking.json`. Include the test accounts and transaction history required for evaluation. Check the banking model and upload options in the developer guide.
+4. When the application is ready for evaluation, run `process-application APPLICATION_ID` once. The API uses GET for this operation and queues or performs processing. The command prints the returned GUID as `offerId`. Check progress with `application-status`.
 
-# PHP Library
+After a timeout on creation, banking submission, or processing, check the existing state before resubmitting. [Application workflow](https://apidemo.plexe.co/Documentation/Workflows) · [File uploads](https://apidemo.plexe.co/Documentation/Uploads)
 
-## Overview
-This is PHP library located at 
-	PlexePublicAPI/Sample/Php/PublicApiDemo/
+## 4. Check approval requirements and loan details
 
-## Software Requirements.
+| Command and arguments | API request | Result |
+| --- | --- | --- |
+| `required-documents APPLICATION_ID` | `GET /api/ApplicationApproval/get-required-documents/{applicationId}` | Document IDs, labels, and submission status. |
+| `estimate-loc APPLICATION_ID 1000.00 12` | `POST /api/Calculation/application-loc-calculation?applicationId={applicationId}` | A fixed-term line-of-credit repayment estimate. |
+| `loan-balance LOAN_ID` | `GET /api/Loan/get-total-balance/{loanId}` | The balance and available funds for an accessible loan. |
 
-1. Latest PHP version installed.
-2. Xamp Server to run php websites.
-3. Any editor like notepad, sublimetext, visual studio code.
+For the estimate, use an eligible application with enough available funds and a term from 7 to 52 weeks. Plexe saves the calculation against the application for use in a later withdrawal flow. For loan balance, use the loan GUID assigned after approval. You can find it with `GET /api/Loan/get-customer-loans/{customerId}` by matching the loan’s `applicationId` and reading its `id`. Use the approval and loan guides for applicant identity, signatures, document submission, and withdrawal flows. Use the webhook guide for event-driven status updates. [Approval](https://apidemo.plexe.co/Documentation/Underwriting) · [Loans](https://apidemo.plexe.co/Documentation/Loans) · [Webhooks](https://apidemo.plexe.co/Documentation/Webhooks)
 
-## Steps to run this library.
+## Webhook integration
 
-### 1. Download project located at PlexePublicAPI/Sample/Php/PublicApiDemo/
+Application-created events may include `extraInformation.years`. New applications use a string containing completed years in business from `"0"` through `"99"`, such as `"7"`. Existing applications may still use legacy range labels.
 
-Four screnarios mentioned above have separate php file that can be run individually.
+The event catalog also includes `WB_Partner_Request`, `WB_Offer_Updated`, `WB_Draft_Application_Access`, `WB_Loan_Opened`, and `WB_Loan_Closed`. Use the developer guide to register a receiver and verify signatures. [Webhook guide](https://apidemo.plexe.co/Documentation/Webhooks)
 
-A. Scenario First:
-  Located at 
-	PlexePublicAPI/Sample/Php/PublicApiDemo/scenario-first.php
+## Troubleshooting
 
-B. Scenario Second:
-  Located at 
-	PlexePublicAPI/Sample/Php/PublicApiDemo/scenario-second.php
+| What you see | What to check |
+| --- | --- |
+| HTTP 400 | Check the input fields, GUID, or current application state against the API reference. |
+| HTTP 401 | Check that the credentials or token belong to the selected environment and that the token is current. |
+| HTTP 403 | Check that the account has access to the partner, application, or loan. |
+| HTTP 404 | Check the environment, endpoint, and resource ID. |
+| HTTP 429 | Pause and respect any `Retry-After` header before repeating a read. |
+| Sign-in requires two-factor verification | Complete the documented compatibility flow, then run the sample with the resulting `PLEXE_ACCESS_TOKEN`. |
 
-C. Scenario Third:
-  Located at 
-	PlexePublicAPI/Sample/Php/PublicApiDemo/scenario-third.php
-
-D. Scenario Fourth:
-  Located at 
-      PlexePublicAPI/Sample/Php/PublicApiDemo/scenario-fourth.php
-
-### 2. Install and run xampp server at local.
-![image](https://user-images.githubusercontent.com/1689816/188075645-71fe2b3f-8687-483a-b323-1b2b602a7b8e.png)
-
-### 3. Copy code located at PlexePublicAPI/Sample/Php/ inside htdocs folder as shown.
-
-![image](https://user-images.githubusercontent.com/1689816/188075811-3e6034e7-e3b9-4e67-8485-08faecaf91c3.png)
-    
-### 4. Set port at xampp
-
-  1. Open config as shown below:
-  ![image](https://user-images.githubusercontent.com/1689816/188076365-e263164d-6c3b-477c-b91f-3de3c74824df.png)
-
-  2. Search Listen word in httpd.config opened in above step and change its value to 88 as shown below:
-
-  ![image](https://user-images.githubusercontent.com/1689816/188076507-7fad8003-b8e7-4a0c-8ff0-c05fdabaacf4.png)
-
-  3. Test your xamp server website location by running http://localhost:88/PublicApiDemo/scenario-first.php , below screen should appear.
-  ![image](https://user-images.githubusercontent.com/1689816/188076121-c7640b48-6e6c-4e98-8dcf-df65ead52bb5.png)
-
-## Run scenario as per your requirement as below
-
-	A. Scenario First: http://localhost:88/PublicApiDemo/scenario-first.php
-
-	B. Scenario Second: http://localhost:88/PublicApiDemo/scenario-second.php
-
-	C. Scenario Third: http://localhost:88/PublicApiDemo/scenario-third.php
-
-	D. Scenario Fourth: http://localhost:88/PublicApiDemo/scenario-fourth.php
-
-
-## Getting Help
-
-If you need help using the API Library of .NET or PHP, please contact as at admin@plexe.co
-
-If you have found a bug or would like new features added, either add an open issue or again contact us at admin@plexe.co
-
-
-
-
-
+The samples report the HTTP status on errors. Keep credentials, tokens, application responses, and any test input containing personal or financial details out of shared logs and source control. [Swagger reference](https://apidemo.plexe.co/swagger/index.html)

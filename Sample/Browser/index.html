@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Run read-only Plexe API examples and inspect their responses.">
+    <title>API Explorer | Plexe Developers</title>
+    <link rel="icon" href="/plexe-logo.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/styles.css">
+    <script type="module" src="/app.js"></script>
+</head>
+<body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="site-header">
+        <div class="shell header-inner">
+            <a class="brand" href="/">
+                <img src="/plexe-logo.svg" width="75" height="30" alt="Plexe">
+                <span>Developers</span>
+            </a>
+            <nav class="header-nav" aria-label="Developer resources">
+                <a href="/" aria-current="page">Explorer</a>
+                <a href="https://apidemo.plexe.co/Documentation">Developer guide</a>
+                <a class="reference-link" href="https://apidemo.plexe.co/swagger/index.html">API reference ↗</a>
+            </nav>
+        </div>
+    </header>
+
+    <main id="main-content" class="shell">
+        <section class="intro" aria-labelledby="page-title">
+            <div>
+                <h1 id="page-title">API Explorer</h1>
+                <p>Run a read-only request, inspect the response, and take the example into your own integration.</p>
+            </div>
+            <div class="environment">
+                <div class="mode-switch" role="group" aria-label="Data source">
+                    <button type="button" data-mode="sample" aria-pressed="true">Sample data</button>
+                    <button type="button" data-mode="live" aria-pressed="false">Demo API</button>
+                </div>
+                <p id="mode-note">Sample data is available without credentials.</p>
+            </div>
+        </section>
+
+        <noscript><p class="notice">Enable JavaScript to use the Explorer. The .NET and PHP samples also run from the command line.</p></noscript>
+        <div class="workspace">
+            <aside class="sidebar" aria-label="API examples">
+                <h2>Examples</h2>
+                <nav id="examples-nav" aria-label="Choose an example"></nav>
+                <div class="sidebar-guide">
+                    <h3>Submitting an application?</h3>
+                    <p>The workflow guide covers creation, banking data, and evaluation.</p>
+                    <a href="https://apidemo.plexe.co/Documentation/Workflows">View application workflow ↗</a>
+                </div>
+            </aside>
+
+            <div class="work-area">
+                <div class="mobile-selector">
+                    <label for="example-picker">Example</label>
+                    <select id="example-picker"></select>
+                </div>
+                <section class="card request-card" aria-labelledby="example-title">
+                    <h2 id="example-title">Partner applications</h2>
+                    <p id="example-description">Read the first page of applications assigned to a partner.</p>
+                    <div class="endpoint" aria-label="HTTP endpoint">
+                        <span>GET</span>
+                        <code id="example-route">/api/Application/get-partner-applications/{partnerId}?skip=0&amp;take=20</code>
+                    </div>
+                    <form id="request-form">
+                        <div id="id-field" class="request-field">
+                            <label for="resource-id" id="resource-label">Partner ID</label>
+                            <input id="resource-id" name="id" type="text" autocomplete="off" spellcheck="false" maxlength="36" required>
+                        </div>
+                        <button class="primary-button" id="run-request" type="submit">Run request <span aria-hidden="true">→</span></button>
+                    </form>
+                </section>
+
+                <section class="card response-card" aria-labelledby="response-title">
+                    <div class="response-heading">
+                        <h2 id="response-title">Response</h2>
+                        <span id="response-status" role="status" class="response-status" data-state="ready">Ready</span>
+                    </div>
+                    <div class="response-toolbar">
+                        <div class="view-switch" role="group" aria-label="Response view">
+                            <button type="button" data-view="overview" aria-pressed="true">Overview</button>
+                            <button type="button" data-view="json" aria-pressed="false">JSON</button>
+                            <button type="button" data-view="code" aria-pressed="false">CLI commands</button>
+                        </div>
+                        <button type="button" id="copy-output" class="copy-button" hidden>Copy JSON</button>
+                    </div>
+                    <p id="copy-feedback" class="visually-hidden" role="status"></p>
+                    <div id="response-content"></div>
+                </section>
+            </div>
+        </div>
+        <footer class="site-footer">
+            <span>Plexe Public API samples</span>
+            <a href="https://apidemo.plexe.co/Documentation/Authentication">Authentication guide ↗</a>
+        </footer>
+    </main>
+</body>
+</html>
