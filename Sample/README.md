@@ -1,6 +1,6 @@
 # Plexe API sample workflows
 
-[Repository home](../README.md) · [.NET quickstart](.Net/PublicApiDemo/README.md) · [PHP quickstart](Php/PublicApiDemo/README.md) · [Postman](../Postman/README.md)
+[Repository home](../README.md) · [.NET quickstart](.Net/PublicApiDemo/README.md) · [PHP quickstart](Php/PublicApiDemo/README.md) · [Python quickstart](Python/README.md) · [Node.js quickstart](Node/README.md) · [Ruby quickstart](Ruby/README.md) · [Postman](../Postman/README.md)
 
 Start in the [browser Explorer](#use-the-browser-explorer) or use the command-line samples to make the same HTTP calls and print JSON. For CLI use, start with [authentication](#1-connect-to-the-demo-api), then use an assigned partner ID to [list applications](#2-track-a-partners-applications). Continue to [creation and evaluation](#3-create-and-evaluate-a-demo-application), [approval and servicing](#4-check-approval-requirements-and-loan-details), or [troubleshooting](#troubleshooting).
 
@@ -42,12 +42,15 @@ printf '\n'
 export PLEXE_USERNAME PLEXE_PASSWORD
 ```
 
-Run the commands from the repository root. Use the same arguments with either launcher.
+Run the commands from the repository root. Use the same arguments with any launcher.
 
 | Language | First request |
 | --- | --- |
 | .NET | `dotnet run --project Sample/.Net/PublicApiDemo/Quickstart -- industries` |
 | PHP | `php Sample/Php/PublicApiDemo/Quickstart/sample.php industries` |
+| Python | `python Sample/Python/quickstart.py industries` |
+| Node.js | `node Sample/Node/quickstart.mjs industries` |
+| Ruby | `ruby Sample/Ruby/quickstart.rb industries` |
 
 With credentials, the sample sends `POST /api/Authenication/login` with a JSON body, reads the returned `token`, then sends `GET /api/Lookup/get-industries` with an `Authorization: Bearer` header. The spelling `Authenication` is part of the API route. Expect a JSON array. An empty array is a valid response. [Authentication guide](https://apidemo.plexe.co/Documentation/Authentication)
 

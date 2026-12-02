@@ -236,6 +236,9 @@ function renderCommands() {
     const commands = [
         ['.NET', 'dotnet run --project Sample/.Net/PublicApiDemo/Quickstart -- ' + args],
         ['PHP', 'php Sample/Php/PublicApiDemo/Quickstart/sample.php ' + args],
+        ['Python', 'python Sample/Python/quickstart.py ' + args],
+        ['Node.js', 'node Sample/Node/quickstart.mjs ' + args],
+        ['Ruby', 'ruby Sample/Ruby/quickstart.rb ' + args],
     ];
     responseContent.append(element('p', 'From the repository root, after setting the demo credentials in your shell.', 'notice'));
     for (const [language, command] of commands) {
