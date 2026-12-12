@@ -1,3 +1,4 @@
+import { pathToFileURL } from 'node:url';
 import { readFile } from 'node:fs/promises';
 import { request as httpRequest } from 'node:http';
 import { request as httpsRequest } from 'node:https';
@@ -10,7 +11,7 @@ const help = [
     '  create-customer <json-file>',
     '  create-application <json-file>',
     '  submit-banking-data <application-id> <json-file>',
-    '  process-application <application-id>',
+    '  process-application <application-id> <request-id>',
     '  application-status <application-id>',
     '  application-offer <application-id>',
     '  required-documents <application-id>',
@@ -19,7 +20,6 @@ const help = [
 ].join('\n');
 
 const idRoutes = new Map([
-    ['process-application', '/api/Application/process-application/'],
     ['application-status', '/api/Application/application-status/'],
     ['application-offer', '/api/Application/application-offer/'],
     ['required-documents', '/api/ApplicationApproval/get-required-documents/'],
@@ -158,7 +158,7 @@ async function readJsonFile(path) {
 }
 
 /** Validate the command and its payload before connecting to Plexe. */
-async function createRequest(command, args) {
+export async function createRequest(command, args) {
     if (command === 'industries' && args.length === 0) {
         return { method: 'GET', path: '/api/Lookup/get-industries' };
     }
@@ -167,6 +167,9 @@ async function createRequest(command, args) {
         const skip = args.length === 3 ? readInteger(args[1], 0, 2147483647, 'skip') : 0;
         const take = args.length === 3 ? readInteger(args[2], 1, 100, 'take') : 20;
         return { method: 'GET', path: '/api/Application/get-partner-applications/' + partner + '?skip=' + skip + '&take=' + take };
+    }
+    if (command === 'process-application' && args.length === 2) {
+        return { method: 'POST', path: '/api/Application/process-application/' + readId(args[0]), body: { requestId: readId(args[1]) } };
     }
     if (idRoutes.has(command) && args.length === 1) {
         return { method: 'GET', path: idRoutes.get(command) + readId(args[0]) };
@@ -237,18 +240,20 @@ function formatResult(command, value) {
     }
 }
 
-const [command, ...args] = process.argv.slice(2);
-try {
-    if (!command || (args.length === 0 && ['-h', '--help'].includes(command))) {
-        console.log(help);
-    } else {
-        const outgoing = await createRequest(command, args);
-        const client = new PlexeClient();
-        await client.authenticate();
-        console.log(JSON.stringify(formatResult(command, await client.send(outgoing)), null, 2));
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+    const [command, ...args] = process.argv.slice(2);
+    try {
+        if (!command || (args.length === 0 && ['-h', '--help'].includes(command))) {
+            console.log(help);
+        } else {
+            const outgoing = await createRequest(command, args);
+            const client = new PlexeClient();
+            await client.authenticate();
+            console.log(JSON.stringify(formatResult(command, await client.send(outgoing)), null, 2));
+        }
+    } catch (error) {
+        const message = error instanceof SampleError ? error.message : 'Expected valid JSON in the input file or API response.';
+        console.error(message);
+        process.exitCode = 1;
     }
-} catch (error) {
-    const message = error instanceof SampleError ? error.message : 'Expected valid JSON in the input file or API response.';
-    console.error(message);
-    process.exitCode = 1;
 }

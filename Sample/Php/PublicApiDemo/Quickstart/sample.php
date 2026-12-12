@@ -13,7 +13,7 @@ const HELP_TEXT = <<<TEXT
       create-customer <json-file>
       create-application <json-file>
       submit-banking-data <application-id> <json-file>
-      process-application <application-id>
+      process-application <application-id> <request-id>
       application-status <application-id>
       application-offer <application-id>
       required-documents <application-id>
@@ -29,11 +29,11 @@ if (in_array($args, [[], ['--help'], ['-h']], true)) {
 }
 
 try {
-    ['route' => $route, 'body' => $body] = buildSampleRequest($args);
+    ['method' => $method, 'route' => $route, 'body' => $body] = buildSampleRequest($args);
 
     $plexe = new PlexeClient();
     $plexe->authenticate();
-    $response = $plexe->request($body === null ? 'GET' : 'POST', $route, $body);
+    $response = $plexe->request($method, $route, $body);
 
     $result = formatSampleResponse($args[0], $response);
 

@@ -73,7 +73,7 @@ Use approved demo data and run each command individually. If you already have a 
 1. Run `create-customer path/to/customer.json`. Start with the [synthetic customer payload](payloads/customer.example.json) and use fresh approved test details. The API returns a user object. The command prints its `id` as `customerId`. With the password field omitted, the API leaves password setup to the verified customer portal flow.
 2. Copy the [application payload template](payloads/application.example.json) to a private location as `application.local.json`. Fill in the customer and assigned partner GUIDs, use approved demo business details, and set the required `extraInformation.ssn` to a Plexe-approved synthetic applicant SSN. Keep the years in business as a string, such as `"7"`. Run `create-application path/to/application.local.json`. This sends the test identity in the HTTPS JSON body and uses `sendLink=false` to suppress the application link. The API returns a JSON GUID string. The command prints it as `applicationId`.
 3. When you have an approved `BankingDataRequest` JSON file, run `submit-banking-data APPLICATION_ID path/to/banking.json`. Include the test accounts and transaction history required for evaluation. Check the banking model and upload options in the developer guide.
-4. When the application is ready for evaluation, run `process-application APPLICATION_ID` once. The API uses GET for this operation and queues or performs processing. The command prints the returned GUID as `offerId`. Check progress with `application-status`.
+4. When the application is ready for evaluation, run `process-application APPLICATION_ID REQUEST_ID` with a new UUID. Reuse that UUID when retrying the same POST. Check status if processing is unconfirmed. The command prints the returned GUID as `offerId`. Check progress with `application-status`.
 
 After a timeout on creation, banking submission, or processing, check the existing state before resubmitting. [Application workflow](https://apidemo.plexe.co/Documentation/Workflows) · [File uploads](https://apidemo.plexe.co/Documentation/Uploads)
 
@@ -105,3 +105,13 @@ The event catalog also includes `WB_Partner_Request`, `WB_Offer_Updated`, `WB_Dr
 | Sign-in requires two-factor verification | Complete the documented compatibility flow, then run the sample with the resulting `PLEXE_ACCESS_TOKEN`. |
 
 The samples report the HTTP status on errors. Keep credentials, tokens, application responses, and any test input containing personal or financial details out of shared logs and source control. [Swagger reference](https://apidemo.plexe.co/swagger/index.html)
+
+## Offline processing checks
+
+Run the check for your launcher from the repository root. These tests build the request twice with the same UUID and reject invalid inputs without signing in. The Node check also reads the Postman collection.
+
+    dotnet run --project Sample/Tests/Processing.csproj
+    node Sample/Tests/processing.mjs
+    python Sample/Tests/processing.py
+    ruby Sample/Tests/processing.rb
+    php Sample/Tests/processing.php

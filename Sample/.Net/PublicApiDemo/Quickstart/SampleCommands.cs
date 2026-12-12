@@ -19,7 +19,8 @@ internal static class SampleCommands
                 "/api/Application/create-application?sendLink=false", await ReadApplicationAsync(args[1])),
             ("submit-banking-data", 3) => new ApiRequest(
                 $"/api/Application/add-or-update-banking-data/{ReadId(args[1])}", await ReadObjectAsync(args[2])),
-            ("process-application", 2) => new ApiRequest($"/api/Application/process-application/{ReadId(args[1])}"),
+            ("process-application", 3) => new ApiRequest(
+                $"/api/Application/process-application/{ReadId(args[1])}", new { requestId = ReadId(args[2]) }),
             ("application-status", 2) => new ApiRequest($"/api/Application/application-status/{ReadId(args[1])}"),
             ("application-offer", 2) => new ApiRequest($"/api/Application/application-offer/{ReadId(args[1])}"),
             ("required-documents", 2) => new ApiRequest($"/api/ApplicationApproval/get-required-documents/{ReadId(args[1])}"),
@@ -125,4 +126,7 @@ internal static class SampleCommands
             : throw new SampleException($"Expected a JSON {kind.ToString().ToLowerInvariant()}.");
 }
 
-internal sealed record ApiRequest(string Route, object? Body = null);
+internal sealed record ApiRequest(string Route, object? Body = null)
+{
+    internal HttpMethod Method => Body is null ? HttpMethod.Get : HttpMethod.Post;
+}

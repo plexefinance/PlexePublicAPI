@@ -13,7 +13,7 @@ HELP = <<~TEXT
     create-customer <json-file>
     create-application <json-file>
     submit-banking-data <application-id> <json-file>
-    process-application <application-id>
+    process-application <application-id> <request-id>
     application-status <application-id>
     application-offer <application-id>
     required-documents <application-id>
@@ -22,7 +22,6 @@ HELP = <<~TEXT
 TEXT
 
 ID_ROUTES = {
-  "process-application" => "/api/Application/process-application/",
   "application-status" => "/api/Application/application-status/",
   "application-offer" => "/api/Application/application-offer/",
   "required-documents" => "/api/ApplicationApproval/get-required-documents/",
@@ -150,6 +149,8 @@ def create_request(command, args)
     skip = args.length == 3 ? read_integer(args[1], 0, 2_147_483_647, "skip") : 0
     take = args.length == 3 ? read_integer(args[2], 1, 100, "take") : 20
     ["GET", "/api/Application/get-partner-applications/#{partner}?skip=#{skip}&take=#{take}"]
+  when ["process-application", 2]
+    ["POST", "/api/Application/process-application/#{read_id(args[0])}", { "requestId" => read_id(args[1]) }]
   when ["create-customer", 1]
     ["POST", "/api/Application/create-customer", read_json_file(args[0])]
   when ["create-application", 1]
@@ -211,21 +212,23 @@ def format_result(command, value)
   end
 end
 
-if ARGV.empty? || [%w[-h], %w[--help]].include?(ARGV)
-  puts HELP
-  exit 0
-end
+if $PROGRAM_NAME == __FILE__
+  if ARGV.empty? || [%w[-h], %w[--help]].include?(ARGV)
+    puts HELP
+    exit 0
+  end
 
-begin
-  command, *args = ARGV
-  outgoing = create_request(command, args)
-  client = PlexeClient.new
-  client.authenticate
-  puts JSON.pretty_generate(format_result(command, client.request(*outgoing)))
-rescue SampleError => error
-  warn error.message
-  exit 1
-rescue JSON::ParserError, JSON::GeneratorError, EncodingError
-  warn "Expected valid JSON in the input file or API response."
-  exit 1
+  begin
+    command, *args = ARGV
+    outgoing = create_request(command, args)
+    client = PlexeClient.new
+    client.authenticate
+    puts JSON.pretty_generate(format_result(command, client.request(*outgoing)))
+  rescue SampleError => error
+    warn error.message
+    exit 1
+  rescue JSON::ParserError, JSON::GeneratorError, EncodingError
+    warn "Expected valid JSON in the input file or API response."
+    exit 1
+  end
 end
