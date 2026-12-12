@@ -105,3 +105,13 @@ The event catalog also includes `WB_Partner_Request`, `WB_Offer_Updated`, `WB_Dr
 | Sign-in requires two-factor verification | Complete the documented compatibility flow, then run the sample with the resulting `PLEXE_ACCESS_TOKEN`. |
 
 The samples report the HTTP status on errors. Keep credentials, tokens, application responses, and any test input containing personal or financial details out of shared logs and source control. [Swagger reference](https://apidemo.plexe.co/swagger/index.html)
+
+## Offline processing checks
+
+Run the check for your launcher from the repository root. These tests build the request twice with the same UUID and reject invalid inputs without signing in. The Node check also reads the Postman collection.
+
+    dotnet run --project Sample/Tests/Processing.csproj
+    node Sample/Tests/processing.mjs
+    python Sample/Tests/processing.py
+    ruby Sample/Tests/processing.rb
+    php Sample/Tests/processing.php

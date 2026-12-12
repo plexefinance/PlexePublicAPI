@@ -212,21 +212,23 @@ def format_result(command, value)
   end
 end
 
-if ARGV.empty? || [%w[-h], %w[--help]].include?(ARGV)
-  puts HELP
-  exit 0
-end
+if $PROGRAM_NAME == __FILE__
+  if ARGV.empty? || [%w[-h], %w[--help]].include?(ARGV)
+    puts HELP
+    exit 0
+  end
 
-begin
-  command, *args = ARGV
-  outgoing = create_request(command, args)
-  client = PlexeClient.new
-  client.authenticate
-  puts JSON.pretty_generate(format_result(command, client.request(*outgoing)))
-rescue SampleError => error
-  warn error.message
-  exit 1
-rescue JSON::ParserError, JSON::GeneratorError, EncodingError
-  warn "Expected valid JSON in the input file or API response."
-  exit 1
+  begin
+    command, *args = ARGV
+    outgoing = create_request(command, args)
+    client = PlexeClient.new
+    client.authenticate
+    puts JSON.pretty_generate(format_result(command, client.request(*outgoing)))
+  rescue SampleError => error
+    warn error.message
+    exit 1
+  rescue JSON::ParserError, JSON::GeneratorError, EncodingError
+    warn "Expected valid JSON in the input file or API response."
+    exit 1
+  end
 end

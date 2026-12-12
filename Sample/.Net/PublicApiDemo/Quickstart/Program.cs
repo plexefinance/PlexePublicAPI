@@ -9,7 +9,7 @@ const string help = """
       create-customer <json-file>
       create-application <json-file>
       submit-banking-data <application-id> <json-file>
-      process-application <application-id>
+      process-application <application-id> <request-id>
       application-status <application-id>
       application-offer <application-id>
       required-documents <application-id>
@@ -41,7 +41,7 @@ try
 
     var plexe = new PlexeClient(http);
     await plexe.AuthenticateAsync();
-    var response = await plexe.SendAsync(request.Body is null ? HttpMethod.Get : HttpMethod.Post, request.Route, request.Body);
+    var response = await plexe.SendAsync(request.Method, request.Route, request.Body);
 
     var result = SampleCommands.FormatResult(args[0], response);
 

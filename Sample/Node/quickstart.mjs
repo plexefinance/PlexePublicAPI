@@ -1,3 +1,4 @@
+import { pathToFileURL } from 'node:url';
 import { readFile } from 'node:fs/promises';
 import { request as httpRequest } from 'node:http';
 import { request as httpsRequest } from 'node:https';
@@ -157,7 +158,7 @@ async function readJsonFile(path) {
 }
 
 /** Validate the command and its payload before connecting to Plexe. */
-async function createRequest(command, args) {
+export async function createRequest(command, args) {
     if (command === 'industries' && args.length === 0) {
         return { method: 'GET', path: '/api/Lookup/get-industries' };
     }
@@ -239,18 +240,20 @@ function formatResult(command, value) {
     }
 }
 
-const [command, ...args] = process.argv.slice(2);
-try {
-    if (!command || (args.length === 0 && ['-h', '--help'].includes(command))) {
-        console.log(help);
-    } else {
-        const outgoing = await createRequest(command, args);
-        const client = new PlexeClient();
-        await client.authenticate();
-        console.log(JSON.stringify(formatResult(command, await client.send(outgoing)), null, 2));
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+    const [command, ...args] = process.argv.slice(2);
+    try {
+        if (!command || (args.length === 0 && ['-h', '--help'].includes(command))) {
+            console.log(help);
+        } else {
+            const outgoing = await createRequest(command, args);
+            const client = new PlexeClient();
+            await client.authenticate();
+            console.log(JSON.stringify(formatResult(command, await client.send(outgoing)), null, 2));
+        }
+    } catch (error) {
+        const message = error instanceof SampleError ? error.message : 'Expected valid JSON in the input file or API response.';
+        console.error(message);
+        process.exitCode = 1;
     }
-} catch (error) {
-    const message = error instanceof SampleError ? error.message : 'Expected valid JSON in the input file or API response.';
-    console.error(message);
-    process.exitCode = 1;
 }

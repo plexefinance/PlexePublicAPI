@@ -6,7 +6,7 @@ declare(strict_types=1);
  * Validate the sample arguments and resolve any local JSON before signing in.
  *
  * @param list<string> $args The command followed by its documented arguments.
- * @return array{route: string, body: array|stdClass|null} The Plexe request.
+ * @return array{method: string, route: string, body: array|stdClass|null} The Plexe request.
  */
 function buildSampleRequest(array $args): array
 {
@@ -64,7 +64,7 @@ function buildSampleRequest(array $args): array
             throw new RuntimeException('Unknown command. Run with --help.');
     }
 
-    return ['route' => $route, 'body' => $body];
+    return ['method' => $body === null ? 'GET' : 'POST', 'route' => $route, 'body' => $body];
 }
 
 /** Select the fields used by each example before displaying the response. */
