@@ -39,6 +39,11 @@
       "key": "loanId",
       "value": "",
       "type": "string"
+    },
+    {
+      "key": "processingRequestId",
+      "value": "",
+      "type": "string"
     }
   ],
   "item": [
@@ -289,7 +294,7 @@
         {
           "name": "Process a demo application",
           "request": {
-            "method": "GET",
+            "method": "POST",
             "header": [
               {
                 "key": "Accept",
@@ -308,7 +313,16 @@
                 "{{applicationId}}"
               ]
             },
-            "description": "This GET initiates evaluation. Send it once after adding the required test data. Use Check application status to read progress."
+            "description": "Set processingRequestId to a new UUID. Reuse it for the same submission. Check application status if unconfirmed.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"requestId\": \"{{processingRequestId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
           },
           "response": []
         }

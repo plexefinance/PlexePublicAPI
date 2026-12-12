@@ -13,7 +13,7 @@ HELP = <<~TEXT
     create-customer <json-file>
     create-application <json-file>
     submit-banking-data <application-id> <json-file>
-    process-application <application-id>
+    process-application <application-id> <request-id>
     application-status <application-id>
     application-offer <application-id>
     required-documents <application-id>
@@ -22,7 +22,6 @@ HELP = <<~TEXT
 TEXT
 
 ID_ROUTES = {
-  "process-application" => "/api/Application/process-application/",
   "application-status" => "/api/Application/application-status/",
   "application-offer" => "/api/Application/application-offer/",
   "required-documents" => "/api/ApplicationApproval/get-required-documents/",
@@ -150,6 +149,8 @@ def create_request(command, args)
     skip = args.length == 3 ? read_integer(args[1], 0, 2_147_483_647, "skip") : 0
     take = args.length == 3 ? read_integer(args[2], 1, 100, "take") : 20
     ["GET", "/api/Application/get-partner-applications/#{partner}?skip=#{skip}&take=#{take}"]
+  when ["process-application", 2]
+    ["POST", "/api/Application/process-application/#{read_id(args[0])}", { "requestId" => read_id(args[1]) }]
   when ["create-customer", 1]
     ["POST", "/api/Application/create-customer", read_json_file(args[0])]
   when ["create-application", 1]

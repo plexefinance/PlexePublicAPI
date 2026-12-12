@@ -35,7 +35,8 @@ function buildSampleRequest(array $args): array
             $body = readObject($args[2]);
             break;
         case 'process-application':
-            requireArgumentCount($args, 2);
+            requireArgumentCount($args, 3);
+            $body = ['requestId' => readId($args[2])];
             $route = '/api/Application/process-application/' . readId($args[1]);
             break;
         case 'application-status':

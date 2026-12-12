@@ -17,7 +17,7 @@ HELP = """Plexe Public API sample
   create-customer <json-file>
   create-application <json-file>
   submit-banking-data <application-id> <json-file>
-  process-application <application-id>
+  process-application <application-id> <request-id>
   application-status <application-id>
   application-offer <application-id>
   required-documents <application-id>
@@ -25,7 +25,6 @@ HELP = """Plexe Public API sample
   estimate-loc <application-id> <amount> <weeks>"""
 
 ID_GET_ROUTES = {
-    "process-application": "/api/Application/process-application/{}",
     "application-status": "/api/Application/application-status/{}",
     "application-offer": "/api/Application/application-offer/{}",
     "required-documents": "/api/ApplicationApproval/get-required-documents/{}",
@@ -163,6 +162,8 @@ def create_request(command, args):
         skip = read_integer(args[1], 0, 2147483647, "skip") if len(args) == 3 else 0
         take = read_integer(args[2], 1, 100, "take") if len(args) == 3 else 20
         return ApiRequest("GET", f"/api/Application/get-partner-applications/{partner}?skip={skip}&take={take}")
+    if command == "process-application" and len(args) == 2:
+        return ApiRequest("POST", f"/api/Application/process-application/{read_id(args[0])}", {"requestId": read_id(args[1])})
     if command in ID_GET_ROUTES and len(args) == 1:
         return ApiRequest("GET", ID_GET_ROUTES[command].format(read_id(args[0])))
     if command == "create-customer" and len(args) == 1:

@@ -13,7 +13,7 @@ const HELP_TEXT = <<<TEXT
       create-customer <json-file>
       create-application <json-file>
       submit-banking-data <application-id> <json-file>
-      process-application <application-id>
+      process-application <application-id> <request-id>
       application-status <application-id>
       application-offer <application-id>
       required-documents <application-id>

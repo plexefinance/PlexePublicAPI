@@ -10,7 +10,7 @@ const help = [
     '  create-customer <json-file>',
     '  create-application <json-file>',
     '  submit-banking-data <application-id> <json-file>',
-    '  process-application <application-id>',
+    '  process-application <application-id> <request-id>',
     '  application-status <application-id>',
     '  application-offer <application-id>',
     '  required-documents <application-id>',
@@ -19,7 +19,6 @@ const help = [
 ].join('\n');
 
 const idRoutes = new Map([
-    ['process-application', '/api/Application/process-application/'],
     ['application-status', '/api/Application/application-status/'],
     ['application-offer', '/api/Application/application-offer/'],
     ['required-documents', '/api/ApplicationApproval/get-required-documents/'],
@@ -167,6 +166,9 @@ async function createRequest(command, args) {
         const skip = args.length === 3 ? readInteger(args[1], 0, 2147483647, 'skip') : 0;
         const take = args.length === 3 ? readInteger(args[2], 1, 100, 'take') : 20;
         return { method: 'GET', path: '/api/Application/get-partner-applications/' + partner + '?skip=' + skip + '&take=' + take };
+    }
+    if (command === 'process-application' && args.length === 2) {
+        return { method: 'POST', path: '/api/Application/process-application/' + readId(args[0]), body: { requestId: readId(args[1]) } };
     }
     if (idRoutes.has(command) && args.length === 1) {
         return { method: 'GET', path: idRoutes.get(command) + readId(args[0]) };
